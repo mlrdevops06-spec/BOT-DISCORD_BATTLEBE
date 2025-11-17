@@ -1,181 +1,132 @@
-# 📚 Bot Discord BattleNET - Documentation
+# 🚀 Guide de Configuration et Lancement du Bot
 
-## 🎯 **Objectif du Bot**
+## 📋 Prérequis
 
-Bot Discord qui vérifie que les joueurs connectés au serveur DayZ sont présents dans les channels vocaux Discord autorisés. Si un joueur n'est pas dans un channel vocal autorisé, il est automatiquement kické du serveur de jeu.
+1. **Python 3.8+** installé
+2. **BattleNET client.exe** présent dans le dossier `BattleNET-1.3.4\BattleNET client\bin\Release\`
+3. **Fichier `steam_discord.json`** présent dans le même dossier que `bot.py`
 
----
+## 🔧 Installation des dépendances
 
-## ⚙️ **Fonctionnalités**
+Ouvrez un terminal PowerShell dans le dossier du projet et exécutez :
 
-### 1. **Surveillance des connexions de joueurs (CFCloud)**
-- Surveille le channel webhook CFCloud (`1438647226573258892`)
-- Détecte quand un joueur rejoint le serveur DayZ (message "joined from")
-- Vérifie si le joueur est dans un des channels vocaux autorisés
-- Kick automatique si le joueur n'est pas dans un channel vocal
-
-### 2. **Surveillance des déconnexions Discord**
-- Détecte quand un membre quitte le serveur Discord (`on_member_remove`)
-- Détecte quand un joueur quitte un channel vocal (via logs Discord)
-- Kick automatique du joueur s'il est connecté au serveur de jeu
-
-### 3. **Gestion des channels vocaux autorisés**
-- 3 channels vocaux autorisés :
-  - `1417423806716182619` (Channel vocal 1)
-  - `1417243508930248895` (Channel vocal 2)
-  - `1417243596796727386` (Channel vocal 3)
-
----
-
-## 📁 **Fichiers nécessaires**
-
-### `bot.py`
-Fichier principal du bot contenant toute la logique.
-
-### `steam_discord.json`
-Mapping entre les noms de joueurs (in-game), SteamID et DiscordID.
-
-**Format :**
-```json
-{
-    "NomJoueur": {
-        "steamId": "76561198...",
-        "discordId": "123456789..."
-    }
-}
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-### `BattleNET client.exe`
-Client BattleNET pour exécuter les commandes RCON sur le serveur DayZ.
+Ou installez manuellement :
 
----
-
-## 🔧 **Configuration**
-
-### **IDs Discord** (lignes 17-24)
-```python
-GUILD_ID = 1417233265546367011
-VOICE_CHANNEL_IDS = [1417423806716182619, 1417243508930248895, 1417243596796727386]
-WEBHOOK_CHANNEL_ID = 1438647226573258892
-VOICE_LOG_CHANNEL_ID = 1420468072934019242
+```powershell
+python -m pip install discord.py python-dotenv
 ```
 
-### **Configuration BattleNET** (lignes 26-30)
-```python
-BATTLE_NET_HOST = "79.137.79.2"
-BATTLE_NET_PORT = 2405
-BATTLE_NET_PASSWORD = "f4cabde91a25c16fe71f01ede1c2e044"
-BATTLE_NET_CLIENT_PATH = r"C:\Users\Administrator\Desktop\BOT-DISCORD_BATTLEBE\BattleNET-1.3.4\BattleNET client\bin\Release\BattleNET client.exe"
+## ⚙️ Configuration
+
+### Option 1 : Variables d'environnement système
+
+Définissez les variables d'environnement suivantes dans Windows :
+
+```powershell
+# Discord
+$env:DISCORD_TOKEN="votre_token_discord"
+$env:GUILD_ID="1417233265546367011"
+$env:VPP_CHANNEL_ID="1439942817798426654"
+
+# Voice Channels (séparés par des virgules)
+$env:VOICE_CHANNEL_IDS="1417423806716182619,1417243508930248895,1417243596796727386"
+
+# Whitelist Steam IDs (séparés par des virgules)
+$env:WHITELIST_STEAM_IDS="76561198207165013,76561198317293678"
+
+# BattleNET
+$env:BATTLE_NET_HOST="79.137.79.2"
+$env:BATTLE_NET_PORT="2405"
+$env:BATTLE_NET_PASSWORD="votre_mot_de_passe_battlenet"
+$env:BATTLE_NET_CLIENT_PATH="C:\Users\Administrator\Desktop\BOT-DISCORD_BATTLEBE\BattleNET-1.3.4\BattleNET client\bin\Release\BattleNET client.exe"
 ```
 
----
+### Option 2 : Fichier .env (recommandé)
 
-## 🔄 **Fonctionnement détaillé**
+Créez un fichier `.env` à la racine du projet avec le contenu suivant :
 
-### **1. Connexion d'un joueur au serveur DayZ**
+```env
+# Discord Configuration
+DISCORD_TOKEN=votre_token_discord_ici
+GUILD_ID=1417233265546367011
+VPP_CHANNEL_ID=1439942817798426654
 
-1. CFCloud envoie un webhook dans le channel `WEBHOOK_CHANNEL_ID`
-2. Le bot détecte le message avec "joined from"
-3. Extraction du nom du joueur depuis le message
-4. Recherche dans `steam_discord.json` pour obtenir SteamID et DiscordID
-5. Vérification si le membre Discord est dans un des channels vocaux autorisés
-6. Si non → kick avec la raison "Vous devez être présent sur le vocal Discord"
+# Voice Channels (séparés par des virgules)
+VOICE_CHANNEL_IDS=1417423806716182619,1417243508930248895,1417243596796727386
 
-### **2. Déconnexion d'un joueur du Discord**
+# Whitelist Steam IDs (séparés par des virgules - ces joueurs ne seront JAMAIS kickés)
+WHITELIST_STEAM_IDS=76561198207165013,76561198317293678
 
-**Option A : Quitte le serveur Discord**
-- Event `on_member_remove` déclenché
-- Recherche du joueur dans le mapping par DiscordID
-- Kick si le joueur est connecté au serveur de jeu
+# BattleNET Configuration
+BATTLE_NET_HOST=79.137.79.2
+BATTLE_NET_PORT=2405
+BATTLE_NET_PASSWORD=votre_mot_de_passe_battlenet_ici
+BATTLE_NET_CLIENT_PATH=C:\Users\Administrator\Desktop\BOT-DISCORD_BATTLEBE\BattleNET-1.3.4\BattleNET client\bin\Release\BattleNET client.exe
+```
 
-**Option B : Quitte un channel vocal**
-- Discord envoie un message dans le channel de logs (`VOICE_LOG_CHANNEL_ID`)
-- Le bot détecte "vient de quitter" ou "déconnexion"
-- Extraction de l'ID Discord depuis la mention dans l'embed
-- Recherche du joueur dans le mapping
-- Kick si le joueur est connecté au serveur de jeu
+⚠️ **Important** : Le fichier `.env` ne doit PAS être commité dans Git (il est déjà dans `.gitignore`).
 
-### **3. Fonction de kick BattleNET**
+## 🎯 Variables requises
 
-1. Récupération de la liste des joueurs connectés (`players`)
-2. Recherche du numéro du joueur dans la liste
-3. Exécution de la commande `kick <numéro> "raison"`
-4. Logs détaillés de chaque étape
+| Variable | Description | Exemple |
+|----------|-------------|---------|
+| `DISCORD_TOKEN` | Token du bot Discord | `MTIzNDU2Nzg5MDEyMzQ1Njc4OQ...` |
+| `GUILD_ID` | ID du serveur Discord | `1417233265546367011` |
+| `VPP_CHANNEL_ID` | ID du channel à surveiller | `1439942817798426654` |
+| `VOICE_CHANNEL_IDS` | IDs des channels vocaux autorisés (séparés par virgules) | `1417423806716182619,1417243508930248895,1417243596796727386` |
+| `WHITELIST_STEAM_IDS` | SteamIDs whitelistés (séparés par virgules) | `76561198207165013,76561198317293678` |
+| `BATTLE_NET_HOST` | Adresse IP du serveur DayZ | `79.137.79.2` |
+| `BATTLE_NET_PORT` | Port BattleNET | `2405` |
+| `BATTLE_NET_PASSWORD` | Mot de passe BattleNET | `votre_mot_de_passe` |
+| `BATTLE_NET_CLIENT_PATH` | Chemin complet vers `BattleNET client.exe` | `C:\...\BattleNET client.exe` |
 
----
+## 🚀 Lancement du bot
 
-## 📊 **Logs et Debug**
+Une fois la configuration terminée, lancez le bot avec :
 
-Le bot affiche des logs détaillés :
-- ✅ Connexions et déconnexions détectées
-- 👤 Noms de joueurs extraits
-- 🔍 Recherche dans le mapping
-- ⛔ Joueurs kickés
-- ❌ Erreurs éventuelles
-
-**Logs spéciaux pour le channel de logs vocaux :**
-- Affichage complet des embeds reçus
-- Détection des patterns de déconnexion
-- Extraction des IDs Discord
-
----
-
-## 🚀 **Lancement**
-
-```bash
+```powershell
 python bot.py
 ```
 
-Le bot :
-1. Charge le mapping `steam_discord.json`
-2. Se connecte à Discord
-3. Affiche les channels surveillés
-4. Commence la surveillance
+Le bot affichera :
+- ✅ Connexion réussie à Discord
+- 📊 Channel surveillé et channels vocaux autorisés
+- 🔍 Détection des messages de connexion de joueurs
 
----
+## 🔍 Vérification
 
-## ⚠️ **Prérequis**
-
-- Python 3.x
-- Bibliothèques : `discord.py`
-- Token Discord du bot (ligne 437)
-- Accès RCON au serveur DayZ
-- BattleNET client installé et accessible
-- Fichier `steam_discord.json` avec les mappings
-
----
-
-## 🔐 **Sécurité**
-
-⚠️ **Attention** : Le token Discord est en clair dans le code (ligne 437). Pour la production, utilisez des variables d'environnement.
-
----
-
-## 📝 **Notes importantes**
-
-- Le bot ne kick que lors des notifications "joined from" (pas "kicked", "left", etc.)
-- Le bot vérifie 3 channels vocaux autorisés
-- Si un joueur n'est pas dans le mapping, il n'est pas kické (pas de SteamID)
-- Le bot vérifie toujours si le joueur est connecté avant de kicker
-
----
-
-## 📦 **Structure du projet**
+Le bot est prêt si vous voyez dans les logs :
 
 ```
-BOT-DISCORD_BATTLEBE/
-├── bot.py                    # Fichier principal du bot
-├── steam_discord.json        # Mapping joueurs/SteamID/DiscordID
-├── README.md                 # Cette documentation
-└── BattleNET-1.3.4/          # Client BattleNET
-    └── BattleNET client/
-        └── bin/
-            └── Release/
-                └── BattleNET client.exe
+INFO | Logged in as BotName (ID: 123456789)
+INFO | Monitoring channel 1439942817798426654 and voice channels (1417423806716182619, 1417243508930248895, 1417243596796727386)
 ```
 
----
+## ⚠️ Dépannage
 
-**Version :** 1.0  
-**Dernière mise à jour :** 2025-11-14
+### Erreur : "Missing required environment variable"
+→ Vérifiez que toutes les variables sont définies (voir liste ci-dessus)
+
+### Erreur : "BattleNET client not found"
+→ Vérifiez le chemin dans `BATTLE_NET_CLIENT_PATH` et que le fichier existe
+
+### Erreur : "steam_discord.json not found"
+→ Vérifiez que le fichier `steam_discord.json` est dans le même dossier que `bot.py`
+
+### Le bot ne détecte pas les messages
+→ Vérifiez que :
+1. Le bot a les permissions de lire les messages dans le channel
+2. L'ID du channel (`VPP_CHANNEL_ID`) est correct
+3. Les intents Discord sont activés dans le Developer Portal
+
+## 📝 Notes importantes
+
+- Les SteamIDs whitelistés (`WHITELIST_STEAM_IDS`) ne seront **JAMAIS** kickés, même s'ils ne sont pas sur Discord
+- Le bot surveille uniquement le channel spécifié dans `VPP_CHANNEL_ID`
+- Le format de message attendu est : `[Pseudo](https://steamcommunity.com/profiles/<steam_id>) joined the server! **x/60**`
+- Le bot vérifie automatiquement si un joueur est dans un channel vocal autorisé avant de le kicker
 
